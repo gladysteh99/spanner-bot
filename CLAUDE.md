@@ -1,6 +1,6 @@
-# Handoff: WhatsApp Repair Chatbot
+# CLAUDE.md: WhatsApp Repair Chatbot (spanner-bot)
 
-Written 2 Dec 2026 for a fresh Claude Code session. Read this first, then the two plan files in this folder for detail.
+Project context for Claude Code. See the two plan files in this folder for detail.
 
 ## The project
 
@@ -10,7 +10,7 @@ Written 2 Dec 2026 for a fresh Claude Code session. Read this first, then the tw
 - Most customers **claim through insurance**, so the bot sends the list of documents needed for a claim. **That list is still to be provided** by Gladys's father; use a placeholder in the `doc_types` table until then.
 - Also planned: voice notes (speech-to-text), handoff to a human, reminders and "car is ready" templates.
 - Architecture may use **cloud storage** (Cloudflare R2 or S3) for photos and voice notes.
-- **No code repository is linked yet.** The schedule plans a private GitHub repo.
+- **Repo:** private GitHub repo `gladysteh99/spanner-bot` (this folder). Code lives in `app/`, tests in `tests/`.
 
 ## Files in this folder
 
@@ -38,9 +38,17 @@ Python 3.12 + FastAPI, `uv`, `ruff`, `pytest`, pre-commit · PostgreSQL on Neon 
 | 10 to 12 | 1 to 21 Feb | Buffer (CNY), pilot (**M9**), soft launch (**M10**) |
 | 13 to 14 | 22 Feb to 7 Mar | Portfolio write-up; Week 14 spare |
 
-As of 2 Dec the plan has Week 1 in progress (Wed 2 Dec: deploy to Render and verify Meta's webhook). Actual progress isn't recorded here, so ask Gladys what is done.
+Progress: M1 echo bot code written (webhook verify + signature check + echo, 8 tests passing, CI and `render.yaml` ready). Waiting on the Meta business portfolio before connecting the test number. Render deploy not yet confirmed; ask Gladys.
 
 Rules: only Meta's test number and Gladys's own phones talk to the bot until the pilot (Week 11). Real customer photos, voice notes and chats never go in a public repo.
+
+## Commit messages
+
+All commits follow the Commitizen (Conventional Commits) format: `<type>(<optional scope>): <subject>`
+
+- Types: `feat`, `fix`, `docs`, `style`, `refactor`, `perf`, `test`, `build`, `ci`, `chore`, `revert`
+- Subject: imperative, lowercase, no trailing period, max ~72 chars (e.g. `feat(webhook): echo incoming text messages`)
+- Breaking changes: `feat!: ...` or a `BREAKING CHANGE:` footer
 
 ## Open questions (waiting on Gladys or her father)
 
