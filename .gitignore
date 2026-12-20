@@ -10,3 +10,12 @@ __pycache__/
 # Never commit real customer data
 data/
 media/
+# WhatsApp exports and derived data: never commit (PDPA)
+*.db
+*.db-*
+*.crypt*
+*.opus
+*.zip
+voice/
+analysis/
+wa-data/
