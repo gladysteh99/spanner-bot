@@ -108,3 +108,38 @@ def test_status_update_sends_nothing(client):
     r = client.post("/webhook", content=body, headers={"X-Hub-Signature-256": sign(body)})
     assert r.status_code == 200
     assert route.call_count == 0
+
+
+def _payload(message: dict, contacts: list | None = None) -> bytes:
+    value = {"messaging_product": "whatsapp", "messages": [message]}
+    if contacts is not None:
+        value["contacts"] = contacts
+    return json.dumps({"entry": [{"changes": [{"value": value}]}]}).encode()
+
+
+@respx.mock
+def test_sender_falls_back_to_contacts_wa_id(client):
+    route = respx.post(SEND_URL).mock(return_value=httpx.Response(200, json={}))
+    msg = {"id": "wamid.nofrom", "type": "text", "text": {"body": "hi"}}
+    body = _payload(msg, contacts=[{"wa_id": "60111111111", "profile": {"name": "X"}}])
+    r = client.post("/webhook", content=body, headers={"X-Hub-Signature-256": sign(body)})
+    assert r.status_code == 200
+    assert json.loads(route.calls[0].request.content)["to"] == "60111111111"
+
+
+@respx.mock
+def test_message_without_any_sender_is_skipped_not_500(client, caplog):
+    route = respx.post(SEND_URL).mock(return_value=httpx.Response(200, json={}))
+    msg = {"id": "wamid.nosender", "type": "text", "text": {"body": "secret text"}}
+    body = _payload(msg)
+    r = client.post("/webhook", content=body, headers={"X-Hub-Signature-256": sign(body)})
+    assert r.status_code == 200
+    assert route.call_count == 0
+    assert "message keys=['id', 'text', 'type']" in caplog.text
+    assert "secret text" not in caplog.text  # field names only, never values
+
+
+def test_unparseable_json_returns_200(client):
+    body = b"not json"
+    r = client.post("/webhook", content=body, headers={"X-Hub-Signature-256": sign(body)})
+    assert r.status_code == 200

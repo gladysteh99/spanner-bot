@@ -48,8 +48,14 @@ async def receive_webhook(
     if not signature_is_valid(raw, sig, settings.whatsapp_app_secret):
         raise HTTPException(status_code=401, detail="bad signature")
 
-    payload = json.loads(raw)
-    for msg in extract_text_messages(payload):
+    try:
+        messages = extract_text_messages(json.loads(raw))
+    except Exception:
+        # Never return 500: Meta would keep retrying the same delivery.
+        log.exception("could not parse webhook payload")
+        return {"status": "ignored"}
+
+    for msg in messages:
         if msg["id"] in _seen_ids:
             continue
         _seen_ids.add(msg["id"])

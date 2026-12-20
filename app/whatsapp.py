@@ -19,14 +19,45 @@ def signature_is_valid(raw_body: bytes, header: str | None, app_secret: str) -> 
     return hmac.compare_digest(expected, header.removeprefix("sha256="))
 
 
+# Fields that may carry the sender. Meta has added newer sender formats over time,
+# so fall back through them instead of assuming "from" is always present.
+_SENDER_FIELDS = ("from", "from_user_id", "user_id", "wa_id")
+
+
+def _sender(msg: dict, contacts: list[dict]) -> str | None:
+    for field in _SENDER_FIELDS:
+        if msg.get(field):
+            return msg[field]
+    if len(contacts) == 1:  # one contact per webhook is the usual case
+        c = contacts[0]
+        return c.get("wa_id") or c.get("user_id")
+    return None
+
+
 def extract_text_messages(payload: dict) -> list[dict]:
-    """Pull {id, from, text} for each incoming text message. Ignores statuses etc."""
+    """Pull {id, from, text} for each incoming text message. Ignores statuses etc.
+
+    Malformed or unexpected messages are skipped (never raised), and only their
+    field names are logged, never values, since values are personal data.
+    """
     out = []
     for entry in payload.get("entry", []):
         for change in entry.get("changes", []):
-            for msg in change.get("value", {}).get("messages", []):
-                if msg.get("type") == "text":
-                    out.append({"id": msg["id"], "from": msg["from"], "text": msg["text"]["body"]})
+            value = change.get("value", {})
+            contacts = value.get("contacts", [])
+            for msg in value.get("messages", []):
+                if msg.get("type") != "text":
+                    continue
+                sender = _sender(msg, contacts)
+                text = (msg.get("text") or {}).get("body")
+                if not (msg.get("id") and sender and text):
+                    log.warning(
+                        "skipped text message: message keys=%s contact keys=%s",
+                        sorted(msg),
+                        [sorted(c) for c in contacts],
+                    )
+                    continue
+                out.append({"id": msg["id"], "from": sender, "text": text})
     return out
 
 
