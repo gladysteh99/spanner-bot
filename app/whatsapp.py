@@ -25,12 +25,17 @@ _SENDER_FIELDS = ("from", "from_user_id", "user_id", "wa_id")
 
 
 def _sender(msg: dict, contacts: list[dict]) -> str | None:
+    """Find the sender. Logs which field it came from (name only, never the value)."""
     for field in _SENDER_FIELDS:
         if msg.get(field):
+            log.info("sender from message.%s", field)
             return msg[field]
     if len(contacts) == 1:  # one contact per webhook is the usual case
         c = contacts[0]
-        return c.get("wa_id") or c.get("user_id")
+        for field in ("wa_id", "user_id"):
+            if c.get(field):
+                log.info("sender from contacts[0].%s", field)
+                return c[field]
     return None
 
 
