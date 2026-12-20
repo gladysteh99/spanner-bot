@@ -18,6 +18,13 @@ dev = [
     "pre-commit>=4.0",
     "respx>=0.21",
 ]
+analysis = [
+    "scikit-learn>=1.5",
+]
+transcribe = [
+    "mlx-whisper>=0.4 ; sys_platform == 'darwin' and platform_machine == 'arm64'",
+    "opencc>=1.4.2",
+]
 
 [tool.ruff]
 line-length = 100
