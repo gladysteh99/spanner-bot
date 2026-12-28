@@ -37,7 +37,7 @@ services:
 
   # Company website (site/): plain files on Render's CDN, so it never sleeps.
   - type: web
-    name: united-teh-website
+    name: united-teh-auto-repair
     runtime: static
     # Refuses to publish while a placeholder like [YEAR] is left, and fills in the site's address.
     buildCommand: bash scripts/build_site.sh

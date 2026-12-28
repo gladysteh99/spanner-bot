@@ -72,7 +72,7 @@ Render reads `render.yaml`: **New → Blueprint →** pick this repo, then set t
 
 - **Preview:** `python3 scripts/preview_site.py`, then open http://localhost:8090
 - **Edit:** the same fact appears in three languages, so change all three. `tests/test_site.py` checks the pages against `prompts/faq.md`.
-- **Publish:** the `united-teh-website` service in `render.yaml` (free static site). `scripts/build_site.sh` refuses to publish while a placeholder like `[YEAR]` is left, and fills in `[SITE_URL]`. After connecting a domain, set `SITE_URL` in Render to it.
+- **Publish:** the `united-teh-auto-repair` service in `render.yaml` (free static site). `scripts/build_site.sh` refuses to publish while a placeholder like `[YEAR]` is left, and fills in `[SITE_URL]`. After connecting a domain, set `SITE_URL` in Render to it.
 - **Font:** Barlow, SIL Open Font License (`site/fonts/OFL.txt`).
 
 ## Privacy
