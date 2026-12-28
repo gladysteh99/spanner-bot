@@ -1,6 +1,6 @@
 services:
   - type: web
-    name: whatsapp-repair-bot
+    name: spanner-bot
     runtime: python
     region: singapore
     plan: free  # QA/staging only: sleeps after ~15 min idle. Switch to "starter" (always-on) before the pilot.
