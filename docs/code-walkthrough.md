@@ -470,8 +470,37 @@ def client():
 - **Message marked seen before the send** (`app/main.py:55`): a failed reply is never retried.
 - **Send failures only logged** (`app/whatsapp.py:47-49`): no retry; timeouts/network errors raise inside the background task.
 - **Only text handled** (`app/whatsapp.py:28`): photos, voice notes, button replies are silently ignored.
-- **Bad JSON → 500** (`app/main.py:51`): no try/except (only reachable with a valid signature).
+- ~~**Bad JSON → 500**~~: fixed 19 Dec 2026; parsing errors now log and return 200.
 - **New `httpx.AsyncClient` per send** (`app/whatsapp.py:45`): fine now; a shared client would reuse connections at higher volume.
 - **`log` unused in `app/main.py:11`**: no request logging yet.
 - **Background tasks die with the process**: a restart between "200 sent" and "reply sent" loses the reply. Plan: Postgres `jobs` table.
-- **Not tested**: non-text messages, Meta error responses, invalid JSON.
+- **Not tested**: non-text messages, Meta error responses. (Invalid JSON and missing sender are now tested.)
+
+
+## Learnings: connecting Meta to the bot (19 Dec 2026)
+
+How the echo bot went from "deployed" to "receiving real messages". Each step tested one link in the chain:
+
+```
+phone → Meta → webhook URL → our server → signature check → parse → reply via Graph API → phone
+```
+
+| # | Symptom | What the step tested | Cause | Fix |
+| --- | --- | --- | --- | --- |
+| 1 | Meta: "callback URL couldn't be validated" (local tunnel) | Is anything reachable at the URL? (`curl localhost:8000/health`, `pgrep cloudflared`) | Server not running; `cloudflared` still installing; `WHATSAPP_PHONE_NUMBER_ID` still a placeholder | Start uvicorn + tunnel. Then moved to Render free tier instead |
+| 2 | Render logs only show `GET /health` | Is Meta talking to this server at all? `/health` lines are Render's own probes, not Meta | Meta had never called `/webhook` on this URL | Re-check callback URL in Meta |
+| 3 | Search logs for `webhook` | Did the verify handshake (`GET /webhook?hub.verify_token=…`) hit this URL? | It had: verify OK | Move on to delivery |
+| 4 | Meta's **Test** button → `POST /webhook 200`, then `401 Unauthorized`, code 190 | Inbound path + signature check (passed), then the outbound send | Access token expired/invalid (24 h test token) | New token in Render. Note: the Test button's fake sender isn't an allowed recipient, so judge with a real message |
+| 5 | System user token page: no permissions to pick | Does the system user have the app + WhatsApp account assigned? | App not assigned to the system user / portfolio | Used the 24 h token to unblock; permanent token still TODO |
+| 6 | Real "hi" → **no** `POST /webhook` | Does Meta route the test number's real messages to our app? | WhatsApp Business Account not subscribed to the app | `POST /{WABA_ID}/subscribed_apps`; `GET` confirmed app `1198623875928988` listed |
+| 7 | Real "hi" → `POST /webhook 500`, `KeyError: 'from'` | Does our parser match Meta's real payload? | Code assumed every message has `from`; this one didn't | `_sender()` falls back through `from`, `from_user_id`, `user_id`, `contacts[0].wa_id`; skips with a field-names-only log; parse errors return 200 |
+| 8 | `400`, code 131030 "Recipient phone number not in allowed list" | Can the test number reply to this sender? | Gladys's phone (+1, Canada) wasn't on the test number's recipient list | API Setup → To → Manage phone number list → add + verify. Echo then worked (with a freshly generated token) |
+
+**Lessons**
+
+- **Read logs by path.** `GET /health` = platform probe; `GET /webhook` = verify handshake; `POST /webhook` = a real delivery. No POST means the problem is on Meta's side, not in our code.
+- **Split inbound from outbound.** Meta's Test button proves Meta → us works; a real message from an allowed phone proves the whole loop.
+- **401 code 190 = token problem**, not code. Test tokens expire every 24 h; use a System User token.
+- **Webhook configured ≠ account subscribed.** The app also needs `subscribed_apps` on the WhatsApp Business Account.
+- **Test numbers only reply to allowed recipients** (max 5); code 131030 means add the number under API Setup → To.
+- **Never trust payload shape.** Use `.get()`, skip what you can't handle, log field names (not values: PDPA), and never return 500 (Meta retries 5xx).

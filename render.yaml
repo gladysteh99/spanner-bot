@@ -18,3 +18,40 @@ services:
         sync: false
       - key: GRAPH_API_VERSION
         value: v23.0
+      - key: ANTHROPIC_API_KEY
+        sync: false
+      - key: BOT_MODE  # echo (default) or claude
+        sync: false
+      - key: STAFF_WHATSAPP_NUMBERS
+        sync: false
+      - key: STAFF_ALERT_TEMPLATE
+        sync: false
+      - key: DATABASE_URL  # Neon connection string; without it chats are lost on every restart
+        sync: false
+      - key: STAFF_LOGINS  # name:password,name:password (12+ characters each)
+        sync: false
+      - key: GOOGLE_CALENDAR_ID
+        sync: false
+      - key: GOOGLE_SERVICE_ACCOUNT_FILE  # upload the key as a Secret File: /etc/secrets/<name>
+        sync: false
+
+  # Company website (site/): plain files on Render's CDN, so it never sleeps.
+  - type: web
+    name: united-teh-website
+    runtime: static
+    # Refuses to publish while a placeholder like [YEAR] is left, and fills in the site's address.
+    buildCommand: bash scripts/build_site.sh
+    staticPublishPath: ./site
+    envVars:
+      - key: SITE_URL  # custom domain, e.g. https://example.com; empty uses the onrender.com address
+        sync: false
+    headers:
+      - path: /*
+        name: Content-Security-Policy
+        value: "default-src 'none'; style-src 'self'; font-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
+      - path: /*
+        name: X-Content-Type-Options
+        value: nosniff
+      - path: /*
+        name: Referrer-Policy
+        value: no-referrer

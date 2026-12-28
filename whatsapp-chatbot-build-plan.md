@@ -20,14 +20,14 @@ Recommended stack, in one line each:
 | Piece | Recommendation | Why |
 | --- | --- | --- |
 | Messaging | WhatsApp Cloud API, direct from Meta | No middleman fee; free replies inside the 24-hour window |
-| AI model | Claude Opus 5.5 (`claude-opus-5-5`) | Latest Claude model, reads photos, handles tool calls for booking |
+| AI model | Claude, routed by task: Haiku 5.5 for most replies, Sonnet 5.5 for photos and tricky chats, Opus 5.5 as fallback | Cheapest model that does each job well; all read photos and call booking tools |
 | Backend | Python (FastAPI) or Node.js (TypeScript) | Both have an official Anthropic SDK |
 | Database | PostgreSQL (managed, e.g. Supabase or Neon) | Bookings need transactions so two customers can't take the same slot |
 | Photo storage | Cloudflare R2 or Amazon S3 | Cheap, keeps photos after Meta's links expire |
 | Calendar | Slots in our own database, synced one way to Google Calendar | Your father sees bookings on his phone without a new app |
 | Hosting | Render, Railway or Fly.io | HTTPS out of the box, which the webhook requires |
 
-Rough running cost: about USD 50 to 150 a month (roughly RM 200 to 650, at an assumed RM 4.3 per USD) at a few hundred conversations, most of it the AI model. Details in Hosting and costs.
+Rough running cost: about USD 30 to 90 a month (roughly RM 130 to 390, at an assumed RM 4.3 per USD) at a few hundred conversations, mostly hosting now that cheap models handle most replies. Details in Hosting and costs.
 
 ## Architecture
 
@@ -71,7 +71,7 @@ Planned steps:
 3. The text goes to Claude as if the customer had typed it, and the bot answers in the same language.
 4. If the transcript looks unreliable (very short, garbled, or mixes languages badly), the bot says it couldn't understand the voice message and asks the customer to retype, or hands over to staff. It never guesses a booking from a poor transcript.
 
-**Choosing the speech-to-text service.** Candidates include OpenAI's transcription models, Google Cloud Speech-to-Text, Speechmatics (which advertises English with Malay and English with Mandarin models), ElevenLabs and Deepgram. I haven't verified their accuracy on Malaysian speech, and mixing Malay, English and Chinese in one sentence is where these services struggle most. We pick by testing 20 to 30 real voice notes from your father's customers, then keep the best. Cost is usually a few US cents per minute at most (a guess), so under USD 5 a month for a small shop. A Claude Opus 5.5 call then handles the text. Voice recordings are personal data, so they follow the same notice and retention rules as photos.
+**Choosing the speech-to-text service.** Candidates include OpenAI's transcription models, Google Cloud Speech-to-Text, Speechmatics (which advertises English with Malay and English with Mandarin models), ElevenLabs and Deepgram. I haven't verified their accuracy on Malaysian speech, and mixing Malay, English and Chinese in one sentence is where these services struggle most. We pick by testing 20 to 30 real voice notes from your father's customers, then keep the best. Cost is usually a few US cents per minute at most (a guess), so under USD 5 a month for a small shop. A Claude Opus 5.5 call then handles the text. Voice recordings are personal data, so they follow the same notice and retention rules as photos. First test on 18 of the shop's Malaysian Chinese voice notes (Dec 2026): Whisper large-v3 with a workshop word-list prompt was closest most often; common errors were workshop words (镜子 heard as 金子, "tinted", "send", "settle") and Malaysian words such as 做么. Hokkien is not supported by Whisper and is a Day 2 item; until then the bot asks Hokkien senders to type or hands over to a person.
 
 ### Message templates
 
@@ -110,13 +110,21 @@ Meta's own pages disagree on the 1,000 free service messages (one lists them, th
 
 ## AI model (Claude)
 
-Use Claude Opus 5.5 (`claude-opus-5-5`) through the Anthropic API. It is the latest Claude model, it reads photos, and it can call our booking functions itself. If cost matters more later, Claude Sonnet 5.5 or Claude Haiku 5.5 can be swapped in with a one-line change; that is your call, not something to decide now.
+Use Claude through the Anthropic API, with a different model per task to keep costs down. All three models read photos and can call our booking functions. Routing lives in one table in `app/llm.py` (`pick_model(task)`), so changing a model is a one-line change.
 
-| Model | Input / output price per 1M tokens | Fit |
+| Task | Model | Input / output price per 1M tokens |
 | --- | --- | --- |
-| Claude Opus 5.5 (recommended) | USD 4 / 20 | Best judgement on damage photos and tricky questions |
-| Claude Sonnet 5.5 | USD 2 / 10 | About half the cost, still strong |
-| Claude Haiku 5.5 | USD 0.10 / 0.50 | Cheapest, fine for simple FAQs |
+| FAQs, greetings, booking via tools, reminders wording (about 80% of replies) | Claude Haiku 5.5 (`claude-haiku-5-5`) | USD 0.10 / 0.50 |
+| Damage photos, insurance questions, messy mixed-language chats | Claude Sonnet 5.5 (`claude-sonnet-5-5`) | USD 2 / 10 |
+| Fallback: Haiku unsure, angry customer, last try before handoff | Claude Opus 5.5 (`claude-opus-5-5`), effort `low` | USD 4 / 20 |
+
+Routing rules:
+
+- Route by task type, not message by message inside one chat. Prompt caches are per model, so flipping models mid-chat loses the cache.
+- Start every route on the cheapest model and move a task up a tier only when the eval shows it failing there.
+- Escalate to Opus when Haiku calls `handoff_to_human`, returns low confidence, or the customer repeats themselves; if Opus also struggles, hand over to a person.
+
+**Chinese models (Qwen and others): not for now.** At this volume Haiku 5.5 already costs a few dollars a month, so the saving is small. Against that: sending customer photos and plate numbers to a China-based provider is a harder cross-border transfer under the PDPA (Alibaba Cloud's Singapore region helps but doesn't settle it), tool calling and Malay/Manglish quality are unproven for our use, and self-hosting open Qwen weights needs a GPU that costs more than Haiku. Because routing is one table, a Qwen adapter can be scored against the same eval in Week 7 (M6) if we still want the comparison.
 
 ### How the bot uses Claude
 
@@ -145,15 +153,15 @@ Claude can call these functions ("tools"), which our server runs:
 
 ### Cost estimate (a guess)
 
-Assumes 300 conversations a month, about 8 bot replies each, a photo in a third of them, and the fixed instructions cached (cached input costs USD 0.20 per 1M tokens). That is roughly 2,400 Claude calls at about 2 to 3 US cents each with Opus 5.5:
+Assumes 300 conversations a month, about 8 bot replies each, a photo in a third of them, and the fixed instructions cached (cached input costs USD 0.20 per 1M tokens). That is roughly 2,400 Claude calls a month:
 
-| Model | Estimated monthly AI cost |
+| Setup | Estimated monthly AI cost |
 | --- | --- |
-| Claude Opus 5.5 | USD 40 to 100 |
-| Claude Sonnet 5.5 | USD 20 to 50 |
-| Claude Haiku 5.5 | Under USD 5 |
+| Routed (about 80% Haiku, 15% Sonnet, 5% Opus), recommended | USD 10 to 20 |
+| Everything on Opus 5.5 | USD 40 to 100 |
+| Everything on Haiku 5.5 | Under USD 5, but weaker on photos and tricky chats |
 
-Technical notes for whoever builds it: Opus 5.5 always thinks, so set effort to `low` for chat replies; turn on prompt caching; and handle the `refusal` stop reason with the server-side fallback option. Prices are from Anthropic's current model list as of the date above.
+Technical notes for whoever builds it: set effort `low` on every route to start (Opus 5.5 and Haiku 5.5 default to `medium`); log the model per call in `llm_calls` so cost per route is visible; turn on prompt caching; and handle the `refusal` stop reason with the server-side fallback option. Prices are from Anthropic's current model list as of the date above.
 
 ## Appointment booking
 
@@ -204,11 +212,11 @@ Photos themselves live in object storage, not the database; the database only ho
 
 ## Hosting and rough monthly costs
 
-One always-on small server plus a managed database is enough for a single workshop; total is roughly USD 50 to 150 a month, mostly the AI model. All figures are estimates at 300 conversations a month and should be checked against each provider's page before signing up.
+One always-on small server plus a managed database is enough for a single workshop; total is roughly USD 30 to 90 a month. All figures are estimates at 300 conversations a month and should be checked against each provider's page before signing up.
 
 | Item | Suggested provider | Rough cost per month (USD) |
 | --- | --- | --- |
-| Claude API | Anthropic | 40 to 100 (Opus 5.5) |
+| Claude API | Anthropic | 10 to 20 (routed Haiku / Sonnet / Opus) |
 | App server (webhook + background worker) | Render, Railway or Fly.io | 7 to 25 |
 | PostgreSQL | Supabase or Neon | 0 to 25 |
 | Photo storage | Cloudflare R2 or Amazon S3 | Under 2 |
@@ -274,7 +282,7 @@ About six accounts are needed, and Meta's business verification is the slowest s
 
 ### Hosting and storage
 
-- [ ] Buy or reuse a domain, for example bot.yourshop.com.
+- [ ] Buy a domain for the company website (`site/`), and reuse it for the bot, for example bot.yourshop.com.
 - [ ] Create the app server (Render, Railway or Fly.io) and the PostgreSQL database.
 - [ ] Create an R2 or S3 bucket for photos.
 - [ ] Store all keys as secrets on the host, never in the code.

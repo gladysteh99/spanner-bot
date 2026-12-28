@@ -8,6 +8,10 @@ dependencies = [
     "uvicorn[standard]>=0.32",
     "httpx>=0.28",
     "pydantic-settings>=2.6",
+    "anthropic>=2.25.0",
+    "google-auth[requests]>=2.40",
+    "sqlalchemy>=2.0",
+    "psycopg[binary]>=3.2",
 ]
 
 [dependency-groups]

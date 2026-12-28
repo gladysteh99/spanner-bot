@@ -202,7 +202,14 @@ def main() -> None:
     if args.redo_lang:
         langs = set(args.redo_lang.split(","))
         todo = [
-            (f, d) for f, d in wanted if f in on_disk and f in done and done[f].get("lang") in langs
+            (f, d)
+            for f, d in wanted
+            if f in on_disk
+            and f in done
+            and done[f].get("lang") in langs
+            # a real redo skips notes already redone with this variant, so it can run in
+            # chunks (--limit) and resume; --compare never writes, so it keeps them all
+            and (args.compare or done[f].get("variant") != args.variant)
         ]
     else:
         todo = [(f, d) for f, d in wanted if f in on_disk and f not in done]

@@ -129,3 +129,26 @@ def test_corrections_fix_known_mishearings():
     assert apply_corrections("Tinter单跟顶特") == "tinted单跟tinted"
     assert apply_corrections("过来给他set掉这个driver的签名") == "过来给他settle掉这个driver的签名"
     assert "tinter" not in MY_ZH_PROMPT
+
+
+def test_redo_skips_notes_already_redone_with_same_variant(db, tmp_path, monkeypatch, capsys):
+    """Chunked redo (--limit) must move on, not redo the same notes every round."""
+    import sys
+
+    from scripts import transcribe
+
+    voice = tmp_path / "voice"
+    voice.mkdir()
+    for n in ("PTT-20250312-WA0001.opus", "PTT-20250312-WA0002.opus"):
+        (voice / n).write_bytes(b"x")
+    out = tmp_path / "out"
+    out.mkdir()
+    rows = [
+        {"file": "PTT-20250312-WA0001.opus", "text": "a", "lang": "zh", "variant": "turbo"},
+        {"file": "PTT-20250312-WA0002.opus", "text": "b", "lang": "zh", "variant": "large+my"},
+    ]
+    (out / "transcripts.jsonl").write_text("\n".join(json.dumps(r) for r in rows))
+    argv = ["x", str(db), str(voice), "--out", str(out), "--estimate"]
+    monkeypatch.setattr(sys, "argv", [*argv, "--redo-lang", "zh", "--variant", "large+my"])
+    transcribe.main()
+    assert "to do now:           1 " in capsys.readouterr().out

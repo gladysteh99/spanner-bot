@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Workshop chats</title>
+  <link rel="stylesheet" href="/staff/staff.css">
+</head>
+<body>
+  <form id="login" hidden>
+    <h1>Workshop chats</h1>
+    <label>Name <input id="login-name" autocomplete="username" autocapitalize="none" required></label>
+    <label>Password <input id="login-password" type="password" autocomplete="current-password" required></label>
+    <button>Log in</button>
+    <p id="login-error" role="alert"></p>
+  </form>
+
+  <div id="app" hidden>
+    <section id="list">
+      <header>
+        <h1>Chats</h1>
+        <button id="logout" class="quiet">Log out</button>
+      </header>
+      <ul id="chats"></ul>
+      <p id="no-chats" hidden>No chats yet.</p>
+    </section>
+
+    <section id="chat">
+      <p id="pick">Pick a chat to read it.</p>
+      <div id="open" hidden>
+        <header>
+          <button id="back" class="quiet" aria-label="Back to chats">←</button>
+          <div id="who"><strong id="chat-name"></strong><span id="chat-phone"></span></div>
+          <button id="done" class="quiet" hidden>Mark done</button>
+          <button id="bot"></button>
+        </header>
+        <p id="bot-note"></p>
+        <div id="messages"></div>
+        <form id="reply">
+          <textarea id="text" rows="2" maxlength="4000" aria-label="Message to the customer"
+                    placeholder="Message to the customer"></textarea>
+          <button id="send">Send</button>
+        </form>
+      </div>
+    </section>
+  </div>
+  <p id="problem" role="alert" hidden></p>
+  <script src="/staff/staff.js"></script>
+</body>
+</html>
