@@ -71,6 +71,11 @@ def test_build_stops_on_placeholders_and_fills_in_the_address(tmp_path):
         page.write_text(page.read_text().replace("[YEAR]", "1999"))
     assert _build(site).returncode != 0  # no address to use
     assert _build(site, RENDER_EXTERNAL_URL="https://example.com/").returncode == 0
-    for name in [*PAGES, "robots.txt", "sitemap.xml"]:
+    english = ["index.html", "privacy/index.html"]
+    published = sorted(str(p.relative_to(site)) for p in site.rglob("*.html"))
+    assert published == ["extra.html", *english]
+    for name in [*english, "robots.txt", "sitemap.xml"]:
         text = (site / name).read_text()
         assert "https://example.com/" in text and "[SITE_URL]" not in text
+        # Malay and Chinese aren't published yet, so nothing may point to them.
+        assert not re.search(r"/(ms|zh)/|hreflang|class=\"langs\"", text)

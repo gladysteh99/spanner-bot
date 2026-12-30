@@ -58,7 +58,7 @@ These are the critical path. Most of the code can wait a few days; these can't, 
 | FAQ answers: services, address, map link, payment, warranty, towing, etc. | Father | Week 2 | Week 7 | FAQ quality, RAG week |
 | Who gets handoff alerts, on which phone, and how fast they reply | Father | Week 2 | Week 8 | Handoff |
 | How long to keep chats, photos and voice notes | Father | Week 2 | Week 9 | Retention job, privacy notice |
-| Check the company registration number (682235-T) against the SSM certificate | Father | Sat 26 Dec | Sun 27 Dec | Publishing the website |
+| Check the company registration number, 200501005188 (682235-T), against the SSM certificate | Father | Sat 26 Dec | Sun 27 Dec | Publishing the website |
 | Read the website and privacy notice in all 3 languages and approve them | Father + you | Sat 26 Dec | Sun 27 Dec | Publishing the website, Meta verification retry |
 | 3 to 5 photos of the workshop, with no customer plates or faces showing | Father | Sun 27 Dec | Sun 10 Jan | Website photos (nice to have) |
 | Approve the final privacy notice (with the retention period) and the template wording in 3 languages | Father | Week 7 | Week 9 | Template submission, launch |
