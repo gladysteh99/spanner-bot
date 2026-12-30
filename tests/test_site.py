@@ -29,6 +29,11 @@ def test_shop_facts_match_the_faq(page):
     assert set(re.findall(r"https://calendar\.app\.google/\w+", html)) == {booking}
 
 
+@pytest.mark.parametrize("page", PAGES)
+def test_landline_can_be_tapped_to_call(page):
+    assert '<a href="tel:+60333418309">+603-33418309' in (SITE / page).read_text()
+
+
 @pytest.mark.parametrize("page", HOMES)
 def test_claim_lists_have_every_item(page):
     html = (SITE / page).read_text()
