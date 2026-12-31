@@ -11,6 +11,7 @@ from app.booking import BOOKING_LINK
 from app.llm import HANDOFF_TEXT, Brain, LLMError, Reply, load_system_prompt, pick_model
 from evals.run import judge, summarise
 from evals.sample import lang, sample, usable
+from evals.smoke import Turn, check
 
 
 def _resp(text="Boleh bos, esok pagi.", stop="end_turn", model="claude-haiku-5-5"):
@@ -76,6 +77,12 @@ def test_refusal_becomes_handoff():
     client = FakeClient(_resp(text="", stop="refusal"))
     r = Brain(client=client, system_prompt="SYS").reply([{"role": "user", "content": "x"}])
     assert r.text == HANDOFF_TEXT
+
+
+def test_formal_you_never_reaches_a_customer():
+    client = FakeClient(_resp("您的车好了"))
+    r = Brain(client=client, system_prompt="SYS").reply([{"role": "user", "content": "hi"}])
+    assert r.text == "你的车好了"
 
 
 def test_api_error_raises_llm_error():
@@ -156,3 +163,12 @@ def test_claim_document_lists_reach_the_prompt():
         "Subjek: <Nombor plat> - Windscreen - Documents",
     ):
         assert item in prompt
+
+
+def test_smoke_checks_catch_broken_rules():
+    said = Turn("hi")
+    assert check(said, "We open at 9am.", set(), "en", first=True) == []
+    assert "gave a price" in check(said, "About RM 300 boss.", set(), "en", first=True)
+    assert check(said, "I've notified our staff.", set(), "en", first=True)
+    assert "greeted again" in check(said, "Hi boss, yes.", set(), "en", first=False)
+    assert check(Turn("ready?", {"vehicle_update"}), "Not sure.", set(), "en", first=True)

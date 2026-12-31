@@ -8,26 +8,36 @@ Written 27 Nov 2026 for Gladys. Companion to `whatsapp-chatbot-build-plan.md`, w
 - **Start:** Saturday 28 Nov 2026 (Week 0, admin only).
 - **Soft launch on the shop's real number:** week of 15 Feb 2027 (Week 12), if Meta business verification is done by mid-January.
 - **Finished, with portfolio write-up:** end of February 2027 (Week 13). Week 14 is spare.
-- **Total:** about 230 hours of your time through Week 13, of which about 28 are buffer, plus a fully spare Week 14 (18 h).
+- **Total:** about 230 hours of your time through Week 13, of which about 20 are buffer, plus a fully spare Week 14 (18 h).
 - **Lighter weeks:** Christmas (Fri 25 Dec), New Year (Fri 1 Jan) and Chinese New Year (Sat 6 to Sun 7 Feb 2027) are planned as days off. Check the public holiday dates for your state.
 
 ### Phases and milestones
 
-| Phase | Weeks | Dates | Milestone (how you know it's done) |
-| --- | --- | --- | --- |
-| 0. Kick-off and slow admin | 0 | 28 to 29 Nov | Meta business verification submitted; shop facts written down |
-| 1. Foundations | 1 | 30 Nov to 6 Dec | **M1:** an echo bot on Meta's test number, deployed on the internet, with CI green |
-| 2. Claude brain and evals | 2 | 7 to 13 Dec | **M2:** bot answers FAQs in English, Malay and Chinese; first eval score recorded |
-| 3. Booking | 3 to 4 | 14 to 27 Dec | **M3:** customer books a slot by tapping a button, and it appears on your father's Google Calendar |
-| 4. Photos and insurance | 5 | 28 Dec to 3 Jan | **M4:** a damage photo gets a sensible description and an inspection offer; "I want to claim" gets the document list |
-| 5. Voice notes | 6 | 4 to 10 Jan | **M5:** a Malay voice note gets a Malay reply; speech-to-text service chosen by test |
-| 6. Knowledge base (RAG experiment) + model bake-off | 7 | 11 to 17 Jan | **M6:** written comparison of "all FAQs in the prompt" vs retrieval, and of model tiers per task; winners kept |
-| 7. Handoff and staff dashboard | 8 | 18 to 24 Jan | **M7:** your father can take over a chat, reply and block a day off from his phone |
-| 8. Reminders, PDPA, monitoring, security | 9 | 25 to 31 Jan | **M8:** reminders send on time; privacy notice live; errors and costs alert you |
-| Buffer (Chinese New Year week) | 10 | 1 to 7 Feb | Full eval suite passes your targets |
-| 9. Pilot | 11 | 8 to 14 Feb | **M9:** 5 to 10 friendly testers used it; go/no-go agreed with your father |
-| 10. Soft launch | 12 | 15 to 21 Feb | **M10:** live on the shop's number during opening hours, with handoff |
-| 11. Portfolio and buffer | 13 to 14 | 22 Feb to 7 Mar | Public write-up, demo video, eval report |
+| Phase | Weeks | Dates | Milestone (how you know it's done) | Status on 30 Dec |
+| --- | --- | --- | --- | --- |
+| 0. Kick-off and slow admin | 0 | 28 to 29 Nov | Meta business verification submitted; shop facts written down | **Done late, 30 Dec:** verification in review, main shop facts in `prompts/faq.md` |
+| 1. Foundations | 1 | 30 Nov to 6 Dec | **M1:** an echo bot on Meta's test number, deployed on the internet, with CI green | **Reached 19 Dec** |
+| 2. Claude brain and evals | 2 | 7 to 13 Dec | **M2:** bot answers FAQs in English, Malay and Chinese; first eval score recorded | **Reached 30 Dec** on your computer: 71 of 72 scripted chats passed. WhatsApp itself still echoes |
+| 3. Booking | 3 to 4 | 14 to 27 Dec | **M3:** customer books a slot by tapping a button, and it appears on your father's Google Calendar | **Partly done:** Google booking page link and visit requests work in tests. Not yet seen on your father's calendar; no slot buttons |
+| 4. Photos and insurance | 5 to 6 | 28 Dec to 10 Jan | **M4:** a damage photo gets a sensible description and an inspection offer; "I want to claim" gets the document list | **In progress:** document lists done; photos start 31 Dec |
+| 5. Voice notes | 6 | 4 to 10 Jan | **M5:** a Malay voice note gets a Malay reply; speech-to-text service chosen by test | Not started in the bot. Head start: Whisper already compared on your own voice notes |
+| 6. Knowledge base (RAG experiment) + model bake-off | 7 | 11 to 17 Jan | **M6:** written comparison of "all FAQs in the prompt" vs retrieval, and of model tiers per task; winners kept | Not started |
+| 7. Handoff and staff dashboard | 8 | 18 to 24 Jan | **M7:** your father can take over a chat, reply and block a day off from his phone | **Partly done, early:** handoff, alerts and staff page built, not used live yet. Blocking a day off isn't built |
+| 8. Reminders, PDPA, monitoring, security | 9 | 25 to 31 Jan | **M8:** reminders send on time; privacy notice live; errors and costs alert you | Not started, except a draft privacy notice (English live, Malay hidden) |
+| Buffer (Chinese New Year week) | 10 | 1 to 7 Feb | Full eval suite passes your targets | Not started |
+| 9. Pilot | 11 | 8 to 14 Feb | **M9:** 5 to 10 friendly testers used it; go/no-go agreed with your father | Not started. Real number depends on Meta |
+| 10. Soft launch | 12 | 15 to 21 Feb | **M10:** live on the shop's number during opening hours, with handoff | Not started. Still planned for the week of 15 Feb |
+| 11. Portfolio and buffer | 13 to 14 | 22 Feb to 7 Mar | Public write-up, demo video, eval report | Not started |
+
+**Left over from M1 to M3, and where it goes:**
+
+| What | When |
+| --- | --- |
+| Turn Claude on for the test number (`ANTHROPIC_API_KEY` and `BOT_MODE=claude` in Render) | Sat 2 Jan, before testing photos |
+| Postgres on Neon, Alembic migrations, staff logins on Render | Mon 18 Jan |
+| Test a booking from the Google page and a visit request on your father's calendar (**M3**) | Tue 19 Jan |
+| Run the 100-question eval made from anonymised real chats (`evals/run.py`) | Week 10, with the full eval run |
+| Slot buttons inside WhatsApp | Not scheduled: the Google booking page may be enough. Decide after the pilot |
 
 ### Choices this plan assumes
 
@@ -47,7 +57,7 @@ These are the critical path. Most of the code can wait a few days; these can't, 
 
 | What | Who | Start by | Needed by | Blocks |
 | --- | --- | --- | --- | --- |
-| Meta Business portfolio + business verification (SSM documents) | You + father | Sat 28 Nov | Mid-Jan (Week 7) | Real number, templates, launch |
+| Meta Business portfolio + business verification (SSM documents). **Submitted, in review since 30 Dec** | You + father | Sat 28 Nov | Mid-Jan (Week 7) | Real number, templates, launch |
 | Choose the bot's real number; is it on the WhatsApp Business app today? | Father | Sun 29 Nov | Week 7 | Coexistence vs migration, launch |
 | WhatsApp Business Account created with **MYR** billing (can't change later) and a payment method in Billing Hub | You | When verification is done | Week 9 | Templates and replies beyond the free tier |
 | Insurance claim document list, and any differences by insurer | Father | Ask Sun 29 Nov | Sat 2 Jan (Week 5) | Insurance tool. A placeholder list keeps you moving until then |
@@ -58,8 +68,9 @@ These are the critical path. Most of the code can wait a few days; these can't, 
 | FAQ answers: services, address, map link, payment, warranty, towing, etc. | Father | Week 2 | Week 7 | FAQ quality, RAG week |
 | Who gets handoff alerts, on which phone, and how fast they reply | Father | Week 2 | Week 8 | Handoff |
 | How long to keep chats, photos and voice notes | Father | Week 2 | Week 9 | Retention job, privacy notice |
-| Check the company registration number, 200501005188 (682235-T), against the SSM certificate | Father | Sat 26 Dec | Sun 27 Dec | Publishing the website |
-| Read the website and privacy notice in all 3 languages and approve them | Father + you | Sat 26 Dec | Sun 27 Dec | Publishing the website, Meta verification retry |
+| Check the company registration number, 200501005188 (682235-T), against the SSM company profile. **Matches, 28 Dec** | Father | Sat 26 Dec | Sun 27 Dec | Publishing the website |
+| Read the English website and approve it. **Reviewed and published, 30 Dec** | Father + you | Sat 26 Dec | Sun 10 Jan | Nothing |
+| Read the Malay and Chinese pages and approve them | Father + you | Sat 26 Dec | Fri 29 Jan | Publishing them. The Malay privacy notice must be live before the pilot |
 | 3 to 5 photos of the workshop, with no customer plates or faces showing | Father | Sun 27 Dec | Sun 10 Jan | Website photos (nice to have) |
 | Approve the final privacy notice (with the retention period) and the template wording in 3 languages | Father | Week 7 | Week 9 | Template submission, launch |
 | 5 to 10 pilot testers who agree to try it | Father + you | Week 9 | Week 11 | Pilot |
@@ -111,7 +122,7 @@ Goal: Meta can reach your server, your server can reply, and every message is st
 | Fri 4 Dec | 2 | Answer 200 immediately and do the work in a background worker reading a `jobs` table. | Logs show the 200 sent in under 1 s; replaying the same payload twice leaves one message row |
 | Sat 5 Dec | 4 | Graph API client: send text, mark as read. Echo bot. Handle status webhooks (sent, delivered, read, failed) and update `messages.status`. | You message the test number and get your text echoed back within 5 s; status column changes to `read` |
 | Sun 6 Dec | 3.5 | Remaining tables from the build plan (vehicles, media, appointments, bays, business hours, closures, insurance claims, claim documents, doc types, FAQs, staff, scheduled messages) plus `llm_calls` for cost tracking. Seed script from `shop-facts.md`. GitHub Actions running `ruff` and `pytest`. | CI green on `main`; `seed` loads into an empty database without errors |
-| | 0.5 | Weekly review. | Build log updated. **M1 reached** |
+| | 0.5 | Weekly review. | **M1 reached 19 Dec** |
 
 ## Week 2: Claude brain and evals (Mon 7 to Sun 13 Dec)
 
@@ -126,7 +137,7 @@ Goal: the bot replies sensibly in three languages, and you can measure "sensibly
 | Fri 11 Dec | 2 | First-contact message: automated assistant notice + link to a draft privacy notice page. Sent once per customer. | A new number gets the notice once; a returning number doesn't |
 | Sat 12 Dec | 4 | Eval harness v1: test cases in YAML (messages, language, must-include, must-not-include), a runner that calls the bot logic without WhatsApp, rule checks (language, no price, facts), and a Claude-as-judge rubric for tone and helpfulness. | `make eval` runs and prints a pass rate and a per-case table, and saves results to `evals/results/` |
 | Sun 13 Dec | 3.5 | Write 30 FAQ cases across English, Malay, Chinese and mixed. Ask your father or a friend to check the Malay and Chinese wording. Fix the prompt; record the baseline. | Baseline score saved and written in the README. Target: 90% or more on rule checks |
-| | 0.5 | Weekly review; ask your father for FAQ answers, handoff person and retention period. | Build log updated. **M2 reached** |
+| | 0.5 | Weekly review; ask your father for FAQ answers, handoff person and retention period. | **M2 reached 30 Dec** |
 
 ## Week 3: Booking, part 1 (Mon 14 to Sun 20 Dec)
 
@@ -154,38 +165,42 @@ Goal: real slots, booked safely.
 | Fri 25 Dec | 0 | Christmas, day off. | |
 | Sat 26 Dec | 1 | Build the company website (see the side project below). | **Built 26 Dec** |
 | | 3 | **Buffer:** fix the feedback list and anything left from Weeks 1 to 3. | Feedback items fixed or moved to a dated later task |
-| Sun 27 Dec | 2.5 | Publish the website and connect a domain (see the website side project below). | Site opens on the domain |
+| Sun 27 Dec | 2.5 | Publish the website and connect a domain (see the website side project below). | **Done 30 Dec:** https://utauto.com.my |
 | | 1 | **Buffer**, then draft the "Architecture" section of your write-up with a diagram. | Draft in `docs/writeup.md` |
-| | 0.5 | Weekly review. Chase the insurance list, photos and voice notes. | **M3 reached** |
+| | 0.5 | Weekly review. Chase photos and voice notes. | M3 partly done; the rest is on Tue 19 Jan |
 
-## Side project: company website (Sat 26 Dec to Fri 29 Jan, about 7.5 h)
+## Side project: company website (Sat 26 Dec to Fri 29 Jan, about 9 h)
 
 Why: Meta business verification was blocked because the shop had no website, and the bot needs a page to link its privacy notice to. It uses the Week 4 buffer and Sunday buffers, so no milestone moves. Code is in `site/`; how to edit and publish it is in the README.
 
 | Day | Hrs | Task | Done when |
 | --- | --- | --- | --- |
 | Sat 26 Dec | 1 | Build the site in English, Malay and Chinese: hours, address, booking link, claim document picker, draft privacy notice. **Built 26 Dec.** | `pytest` passes; you have looked at it on your phone |
-| Sun 27 Dec | 1.5 | Your father checks the company registration number against the SSM certificate and reads all three languages. Push, publish on Render (free static site). | The `onrender.com` address opens on his phone and the privacy link works |
-| Sun 27 Dec | 1 | Buy a domain, connect it to Render, set `SITE_URL` to it, and set up an email address on it that forwards to the shop's Gmail. | `https://` works on the domain; a test email arrives in Gmail |
-| Sun 3 Jan | 1 | Retry Meta business verification with the website and domain email. Name, address and phone must match the SSM documents exactly. | Verification shows "In review" |
+| Sun 27 Dec | 1.5 | Push, publish on Render (free static site). Registration number checked against the SSM company profile. | **Done 28 Dec** |
+| Tue 29 to Wed 30 Dec | 1 | Buy `utauto.com.my` (Exabytes, paid until 29 Dec 2028), connect it to Render, set `SITE_URL`. English pages only for now; landline added. Domain verified with Meta. | **Done 30 Dec** |
+| Wed 30 Dec | 0.5 | `admin@utauto.com.my` forwards to the shop's Gmail (ImprovMX, free, receive only; records are in Exabytes). | **Done 30 Dec**, test email arrived |
+| Wed 30 Dec | 1 | Submit Meta business verification with the website. Meta says 2 business days. Don't change the business details while it's in review. | **Submitted, in review** |
+| Mon 4 Jan | 0.25 | Check the result in Meta and the shop's Gmail. If rejected, copy the exact wording and fix that one thing. | Verification shows "Verified", or you know what's missing |
+| After it's approved | 1 | Ask Meta support if the company can use coexistence on its own number, then start Tech Provider onboarding (App Review needs two short videos). | Meta's answer is written down; onboarding started |
 | Sun 10 Jan | 1 | Add shop photos. Claim or update the Google Business Profile (same name, address, phone and hours as the website, category for accident repair) and ask happy customers for reviews. Add the site to Google Search Console and submit `sitemap.xml`. Link the site from Facebook and the WhatsApp profile. | Profile is verified and links to the site; Search Console accepts the sitemap |
-| Fri 29 Jan | 1 | With the Week 9 PDPA task: put the agreed retention period in the privacy notice, add back the automated assistant and AI provider (left out while the bot isn't live), check it matches what the bot really does, and link it from the bot's first message. | Father approves the final notice; a new customer gets the link once |
+| Fri 29 Jan | 1 | With the Week 9 PDPA task: put the agreed retention period in the privacy notice, add back the automated assistant and AI provider (left out while the bot isn't live), publish the Malay notice again (PDPA needs Malay and English), check it matches what the bot really does, and link it from the bot's first message. | Father approves the final notice; a new customer gets the link once |
 | When the bot's number is live | 1 | Decide whether the website's WhatsApp link (now the shop's own number) should open the bot instead. | The link opens the number you chose |
 
 ## Week 5: Photos and insurance (Mon 28 Dec to Sun 3 Jan, 16 h)
+
+**Replanned 30 Dec:** Monday to Wednesday went to the website, domain and Meta, so the evals and M4 move to Sun 10 Jan. Photos on the staff page are on hold (coexistence would show them in the WhatsApp app).
 
 Needs: damage photos with permission; the photo sizing decision; the insurance document list (placeholder if late).
 
 | Day | Hrs | Task | Done when |
 | --- | --- | --- | --- |
-| Mon 28 Dec | 2 | Media pipeline: media id → Graph API URL → download right away → upload to private R2 bucket → `media` row. | A photo from your phone is in the bucket; its URL isn't publicly reachable |
-| Tue 29 Dec | 2 | Show the photo on the staff page (logged-in staff only), so staff can reply with an estimate. Send the image to Claude with the text. Photo rules in the prompt: describe damage, ask for more angles, no price, size of job only if your father allowed it, always offer an inspection. | 3 test photos open on the staff page, and get sensible descriptions and an inspection offer |
-| Wed 30 Dec | 2 | Save `ai_description`. Handle several photos sent together (each arrives as its own webhook): wait a few seconds and answer once. | 3 photos sent together get one reply that mentions all of them |
-| Thu 31 Dec | 2 | Photo eval set: 15 photos with expected damage area and rules (no price, offers slot). Real customer photos stay out of the public repo. | Photo evals run; 90% or more on the rule checks |
+| Mon 28 to Tue 29 Dec | 4 | Website, domain and Meta business verification (see the website side project). | **Done** |
+| Wed 30 Dec | 2 | Finish the domain email and submit verification. Test the bot's real answers in 3 languages (now automated: `evals/smoke.py`). | **Done** |
+| Thu 31 Dec | 2 | Media pipeline: media id → Graph API URL → download right away → upload to private R2 bucket → `media` row. | A photo from your phone is in the bucket; its URL isn't publicly reachable |
 | Fri 1 Jan | 0 | New Year's Day, off. | |
-| Sat 2 Jan | 4 | Insurance: load `doc_types` from your father's list; `get_insurance_checklist` tool; create an `insurance_claims` row; when a customer sends a document photo, ask which document it is and record it in `claim_documents`. | "Saya nak claim insurans" returns the list in Malay; sending a police report photo marks that item received |
-| Sun 3 Jan | 3.5 | 10 insurance eval cases; "what's still missing?" answer; full eval run. | Insurance cases pass; nothing else dropped |
-| | 0.5 | Weekly review. Retry business verification with the new website (takes 1 h from today's 3.5 h). | **M4 reached** |
+| Sat 2 Jan | 4 | First turn Claude on for the test number in Render. Send the image to Claude with the text. Photo rules in the prompt: describe damage, ask for more angles, no price, size of job only if your father allowed it, always offer an inspection. Save `ai_description`. Handle several photos sent together: wait a few seconds and answer once. | 3 test photos get sensible descriptions and an inspection offer; 3 photos sent together get one reply |
+| Sun 3 Jan | 3.5 | Insurance: load `doc_types` from your father's list; `get_insurance_checklist` tool; create an `insurance_claims` row; when a customer sends a document photo, ask which document it is and record it in `claim_documents`. | "Saya nak claim insurans" returns the list in Malay; sending a police report photo marks that item received |
+| | 0.5 | Weekly review. | Photo and insurance replies work on your phone |
 
 ## Week 6: Voice notes (Mon 4 to Sun 10 Jan)
 
@@ -199,7 +214,7 @@ Needs: 20 to 30 voice notes with permission.
 | Thu 7 Jan | 2 | Run the bake-off on all samples. Record error rate by language, speed and cost per minute. Pick one. | `docs/adr/002-speech-to-text.md` with the results table and the choice |
 | Fri 8 Jan | 2 | Integrate the chosen service; save `transcript` and `transcript_language`; pass the text to Claude as if typed. | A Malay voice note gets a Malay reply |
 | Sat 9 Jan | 4 | Low-confidence handling: very short, empty or garbled transcripts get "sorry, could you type that?" or a handoff. A booking from a voice note always asks the customer to confirm. 10 voice eval cases. | Garbled sample triggers the fallback; voice cases pass |
-| Sun 10 Jan | 3.5 | **Buffer** and catch-up, including 1 h for website photos and links. | Nothing from Weeks 1 to 6 left open |
+| Sun 10 Jan | 3.5 | Moved from Week 5: 15 photo evals (no price, offers a visit) and 10 insurance evals, plus 1 h for website photos and links. Anything left goes to the Week 10 buffer. | Photo evals 90% or more on the rule checks; insurance cases pass. **M4 reached** |
 | | 0.5 | Weekly review. | **M5 reached** |
 
 ## Week 7: Knowledge base and RAG experiment (Mon 11 to Sun 17 Jan)
@@ -220,13 +235,15 @@ With only a few dozen FAQs, putting all of them in the cached prompt will probab
 
 ## Week 8: Handoff and staff dashboard (Mon 18 to Sun 24 Jan)
 
+**Replanned 30 Dec:** handoff and the staff page were built early (25 Dec), so this week puts them live and finishes M3.
+
 | Day | Hrs | Task | Done when |
 | --- | --- | --- | --- |
-| Mon 18 Jan | 2 | `handoff_to_human` tool: set conversation to `human`, tell the customer a person will reply, and keep the bot quiet. Also hand over when the customer asks for a person in any language. | "Nak cakap dengan orang" hands over, and the bot stays silent on the next message |
-| Tue 19 Jan | 2 | Staff alert to your father's WhatsApp (a template if he hasn't messaged the bot in 24 h). | Alert arrives on his phone with the customer's name and a dashboard link |
-| Wed 20 Jan | 2 | Dashboard skeleton: login (one staff account to start, HTTPS only), list of conversations by status, mobile-friendly. | Your father can log in on his phone and see the list |
-| Thu 21 Jan | 2 | Conversation view with photos (short-lived signed links), transcripts and a reply box that sends as staff. | A staff reply from the dashboard arrives on the customer's phone |
-| Fri 22 Jan | 2 | "Give back to bot" and "close" buttons; auto-return to the bot after a set time with no staff reply. | Both paths tested |
+| Mon 18 Jan | 2 | Postgres on Neon (Singapore), Alembic, `DATABASE_URL` and `STAFF_LOGINS` in Render. | Chats are still there after a Render restart; you can log in at `/staff` |
+| Tue 19 Jan | 2 | Finish booking: set up the shared calendar, then book once through the Google page and once in chat. | Both appear on your father's phone. **M3 reached** |
+| Wed 20 Jan | 2 | Staff alerts on your phone, then your father's (a template if he hasn't messaged the bot in 24 h). | The alert arrives with a link to the customer's chat |
+| Thu 21 Jan | 2 | Your father tries the staff page on his phone: read, reply, bot on/off, done. Add photos to the page if coexistence isn't approved. | His reply arrives on the customer's phone, and the bot stays quiet for 30 minutes |
+| Fri 22 Jan | 2 | Fix what confused him; test that the bot comes back on by itself. | Both paths tested |
 | Sat 23 Jan | 4 | Bookings page: today and this week, block a day, mark job done or no-show. "Done" queues the car-ready message. | Blocking a day removes its slots; marking done queues the message |
 | Sun 24 Jan | 3.5 | Edit pages for FAQs and the document list. Walkthrough with your father; note what's confusing. | Father edits an FAQ and the bot uses the new answer |
 | | 0.5 | Weekly review. | **M7 reached** |
@@ -296,10 +313,10 @@ Items deliberately left out of the 14-week plan. Pick them up after M10, once re
 | Where | Hours |
 | --- | --- |
 | Week 4 weekend (after 3.5 h on the website) | about 4 |
-| Week 6, 7 and 9 Sundays (after 1 h on the website) | about 9 |
+| Week 7 and 9 Sundays (Week 6 now holds the evals moved from Week 5) | about 6.5 |
 | Week 10 | 10 |
 | Week 14 | 18 |
-| **Total** | **about 41** |
+| **Total** | **about 38.5** |
 
 ## Eval targets to aim for
 

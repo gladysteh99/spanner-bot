@@ -169,7 +169,10 @@ def load_system_prompt() -> str:
 
 class Brain:
     def __init__(self, client: anthropic.Anthropic | None = None, system_prompt: str | None = None):
-        self.client = client or anthropic.Anthropic(api_key=LLMSettings().anthropic_api_key)
+        # The SDK waits up to 10 minutes by default; a customer shouldn't.
+        self.client = client or anthropic.Anthropic(
+            api_key=LLMSettings().anthropic_api_key, timeout=30, max_retries=1
+        )
         self.system_prompt = system_prompt or load_system_prompt()
 
     def _create(self, params: dict):
@@ -268,6 +271,7 @@ class Brain:
             ]
 
         text = "".join(b.text for b in resp.content if b.type == "text").strip()
+        text = text.replace("您", "你")  # shop style; the prompt says so but it still slips
         failed = resp.stop_reason == "refusal" or not text
         return Reply(
             text=HANDOFF_TEXT if failed else text,
